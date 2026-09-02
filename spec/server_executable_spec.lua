@@ -27,10 +27,9 @@ describe('server executable', function()
   end)
   after_each(function()
     dap.terminate()
-    vim.wait(100, function()
+    wait(function()
       return dap.session() == nil
-    end)
-    assert.are.same(nil, dap.session())
+    end, "terminate must remove session")
   end)
 
   it('Starts adapter executable and connects', function()
@@ -55,7 +54,10 @@ describe('server executable', function()
 
     dap.terminate()
     wait(function() return dap.session() == nil end, "Must remove session")
-    wait(function() return uv.fs_stat(log._path) == nil end)
+    wait(
+      function() return uv.fs_stat(log._path) == nil end,
+      "terminate should remove log file"
+    )
     assert.is_nil(dap.session())
     assert.is_nil(uv.fs_stat(log._path))
   end)
